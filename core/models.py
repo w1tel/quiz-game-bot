@@ -57,3 +57,55 @@ class Game:
     def print_winner(self):
         winner = max(self.players, key=lambda p: p.score)
         print(f'\nПобедитель: {winner.name} с {winner.score} очками!')
+
+
+# Модель для вопросов из questions.json
+class QuestionData:
+    """Модель вопроса из questions.json"""
+    def __init__(self, id: str, title: str, topic_ids: list[str], difficulty: str, 
+                 answer_format: str, statement: str, question: str, 
+                 correct_answer: str, solution_explanation: str):
+        self.id = id
+        self.title = title
+        self.topic_ids = topic_ids
+        self.difficulty = difficulty
+        self.answer_format = answer_format
+        self.statement = statement
+        self.question = question
+        self.correct_answer = correct_answer
+        self.solution_explanation = solution_explanation
+    
+    def check_answer(self, user_answer: str) -> bool:
+        """Проверяет ответ пользователя (нормализует: обрезает пробелы, приводит к нижнему регистру)"""
+        normalized_user = user_answer.strip().lower()
+        normalized_correct = self.correct_answer.strip().lower()
+        return normalized_user == normalized_correct
+    
+    def get_difficulty_text(self) -> str:
+        """Возвращает текстовое представление сложности с эмодзи"""
+        difficulty_map = {
+            "e": ("🟢", "лёгкий"),
+            "m": ("🟡", "средний"),
+            "h": ("🔴", "сложный")
+        }
+        emoji, text = difficulty_map.get(self.difficulty, ("⚪", "неизвестно"))
+        return f"{emoji} {text}"
+    
+    def format_question_text(self) -> str:
+        """Форматирует текст вопроса для отправки пользователю с красивым оформлением"""
+        # Заголовок с меткой сложности
+        header = f"🧩 *{self.title}*"
+        
+        # Тема и сложность
+        topics_str = ", ".join(self.topic_ids)
+        difficulty_text = self.get_difficulty_text()
+        meta = f"Тема: {topics_str} • Сложность: {difficulty_text}"
+        
+        # Блок условия
+        condition_block = f"*Условие:*\n{self.statement}"
+        
+        # Блок вопроса
+        question_block = f"*Вопрос:*\n{self.question}"
+        
+        # Собираем всё вместе
+        return f"{header}\n{meta}\n\n{condition_block}\n\n{question_block}"

@@ -1,5 +1,5 @@
 import json
-from models import Question
+from core.models import Question
 
 PATH_DATA = "data/questions.json"
 
